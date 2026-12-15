@@ -13,6 +13,11 @@
  *
  * Uso:
  *   node src/calculator.js <operação> <a> <b>
+ *   node src/calculator.js <squareRoot|sqrt> <n>
+ *
+ * Modulo, power e squareRoot exigem operandos numéricos finitos.
+ * Modulo rejeita divisor zero; squareRoot rejeita números negativos;
+ * power rejeita resultados que não sejam números reais finitos.
  *
  * Exemplos:
  *   node src/calculator.js add 2 3        # 5
@@ -47,8 +52,15 @@ function divide(a, b) {
   return a / b;
 }
 
+function validateOperands(...operands) {
+  if (!operands.every(Number.isFinite)) {
+    throw new Error('Os operandos devem ser números finitos.');
+  }
+}
+
 // Modulo: retorna o resto da divisão de a por b
 function modulo(a, b) {
+  validateOperands(a, b);
   if (b === 0) {
     throw new Error('Modulo por zero não é permitido.');
   }
@@ -57,11 +69,17 @@ function modulo(a, b) {
 
 // Potência: retorna a elevado a b
 function power(base, exponent) {
-  return base ** exponent;
+  validateOperands(base, exponent);
+  const result = base ** exponent;
+  if (!Number.isFinite(result)) {
+    throw new Error('A potência deve resultar em um número real finito.');
+  }
+  return result;
 }
 
 // Raiz quadrada: lança erro para números negativos
 function squareRoot(n) {
+  validateOperands(n);
   if (n < 0) {
     throw new Error('Não é possível calcular raiz quadrada de número negativo.');
   }

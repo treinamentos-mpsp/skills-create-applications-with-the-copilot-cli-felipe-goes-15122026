@@ -49,6 +49,11 @@ describe('modulo', () => {
   test('modulo por zero lança erro', () => {
     expect(() => modulo(10, 0)).toThrow('Modulo por zero não é permitido.');
   });
+  test('modulo por -0 lança erro', () => {
+    expect(() => modulo(10, -0)).toThrow('Modulo por zero não é permitido.');
+  });
+  test('divisor negativo', () => expect(modulo(10, -3)).toBe(1));
+  test('decimais', () => expect(modulo(5.5, 2)).toBe(1.5));
 });
 
 describe('power', () => {
@@ -57,15 +62,37 @@ describe('power', () => {
   test('expoente negativo', () => expect(power(2, -3)).toBeCloseTo(0.125));
   test('zero elevado a zero', () => expect(power(0, 0)).toBe(1));
   test('potência com base negativa', () => expect(power(-2, 3)).toBe(-8));
+  test('expoente fracionário válido', () => expect(power(4, 0.5)).toBe(2));
+  test.each([
+    [0, -1],
+    [-2, 0.5],
+    [10, 1000],
+  ])('potência %s ** %s sem resultado real finito lança erro', (base, exponent) => {
+    expect(() => power(base, exponent)).toThrow('A potência deve resultar em um número real finito.');
+  });
 });
 
 describe('square root', () => {
   test('raiz quadrada de 16 = 4', () => expect(squareRoot(16)).toBe(4));
   test('raiz quadrada de 0 = 0', () => expect(squareRoot(0)).toBe(0));
   test('raiz quadrada decimal', () => expect(squareRoot(0.25)).toBe(0.5));
+  test('raiz quadrada irracional', () => expect(squareRoot(2)).toBeCloseTo(Math.SQRT2));
   test('número negativo lança erro', () => {
     expect(() => squareRoot(-1)).toThrow('Não é possível calcular raiz quadrada de número negativo.');
   });
+});
+
+describe('validação das novas operações', () => {
+  test.each([NaN, Infinity, -Infinity, 'abc', '2', undefined, null])(
+    'rejeita operando não numérico ou não finito: %s',
+    (value) => {
+      expect(() => modulo(value, 2)).toThrow('Os operandos devem ser números finitos.');
+      expect(() => modulo(2, value)).toThrow('Os operandos devem ser números finitos.');
+      expect(() => power(value, 2)).toThrow('Os operandos devem ser números finitos.');
+      expect(() => power(2, value)).toThrow('Os operandos devem ser números finitos.');
+      expect(() => squareRoot(value)).toThrow('Os operandos devem ser números finitos.');
+    }
+  );
 });
 
 describe('casos extremos', () => {
@@ -124,8 +151,31 @@ describe('CLI', () => {
   });
 
   test.each([
+    ['modulo', '10', '-0'],
+    ['%', '10', '0'],
+    ['power', '0', '-1'],
+    ['**', '-2', '0.5'],
+    ['power', '10', '1000'],
+    ['sqrt', '-1'],
+    ['modulo', 'Infinity', '2'],
+    ['power', '2', 'Infinity'],
+    ['squareRoot', '1e309'],
+  ])('operação inválida %j retorna erro sem resultado', (...args) => {
+    const r = run(...args);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain('Erro:');
+    expect(r.stdout).toBe('');
+  });
+
+  test.each([
     [['add', 'abc', '3']],
     [['add', '2']],
+    [['modulo', 'abc', '2']],
+    [['power', '2']],
+    [['squareRoot']],
+    [['sqrt', 'abc']],
+    [['squareRoot', '16', '2']],
+    [['power', '2', '3', '4']],
     [[]],
   ])('entrada inválida %j mostra uso e código 1', (args) => {
     const r = run(...args);
