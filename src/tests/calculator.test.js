@@ -1,4 +1,4 @@
-const { add, subtract, multiply, divide } = require('../calculator');
+const { add, subtract, multiply, divide, modulo, power, squareRoot } = require('../calculator');
 
 describe('add', () => {
   test('2 + 3 = 5', () => expect(add(2, 3)).toBe(5));
@@ -41,6 +41,32 @@ describe('divide', () => {
   });
 });
 
+describe('modulo', () => {
+  test('10 modulo 3 = 1', () => expect(modulo(10, 3)).toBe(1));
+  test('números negativos', () => expect(modulo(-10, 3)).toBe(-1));
+  test('dividendo zero', () => expect(modulo(0, 5)).toBe(0));
+  test('modulo por zero lança erro', () => {
+    expect(() => modulo(10, 0)).toThrow('Modulo por zero não é permitido.');
+  });
+});
+
+describe('power', () => {
+  test('2 elevado a 3 = 8', () => expect(power(2, 3)).toBe(8));
+  test('qualquer número elevado a zero', () => expect(power(7, 0)).toBe(1));
+  test('expoente negativo', () => expect(power(2, -3)).toBeCloseTo(0.125));
+  test('zero elevado a zero', () => expect(power(0, 0)).toBe(1));
+  test('potência com base negativa', () => expect(power(-2, 3)).toBe(-8));
+});
+
+describe('square root', () => {
+  test('raiz quadrada de 16 = 4', () => expect(squareRoot(16)).toBe(4));
+  test('raiz quadrada de 0 = 0', () => expect(squareRoot(0)).toBe(0));
+  test('raiz quadrada decimal', () => expect(squareRoot(0.25)).toBe(0.5));
+  test('número negativo lança erro', () => {
+    expect(() => squareRoot(-1)).toThrow('Não é possível calcular raiz quadrada de número negativo.');
+  });
+});
+
 describe('casos extremos', () => {
   test('add é comutativa', () => expect(add(2, 3)).toBe(add(3, 2)));
   test('multiply é comutativa', () => expect(multiply(45, 2)).toBe(multiply(2, 45)));
@@ -62,12 +88,18 @@ describe('CLI', () => {
     ['subtract', '10', '4', '6'],
     ['multiply', '45', '2', '90'],
     ['divide', '20', '5', '4'],
+    ['modulo', '10', '3', '1'],
+    ['power', '2', '3', '8'],
+    ['squareRoot', '16', '', '4'],
+    ['%', '10', '3', '1'],
+    ['**', '2', '3', '8'],
+    ['sqrt', '16', '', '4'],
     ['+', '2', '3', '5'],
     ['-', '10', '4', '6'],
     ['*', '45', '2', '90'],
     ['/', '20', '5', '4'],
   ])('%s %s %s = %s', (op, a, b, expected) => {
-    const r = run(op, a, b);
+    const r = b === '' ? run(op, a) : run(op, a, b);
     expect(r.status).toBe(0);
     expect(r.stdout.trim()).toBe(expected);
   });
@@ -78,8 +110,19 @@ describe('CLI', () => {
     expect(r.stderr).toContain('Divisão por zero');
   });
 
+  test('modulo por zero retorna erro e código 1', () => {
+    const r = run('modulo', '10', '0');
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain('Modulo por zero');
+  });
+
+  test('raiz quadrada negativa retorna erro e código 1', () => {
+    const r = run('squareRoot', '-1');
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain('número negativo');
+  });
+
   test.each([
-    [['power', '2', '3']],
     [['add', 'abc', '3']],
     [['add', '2']],
     [[]],
