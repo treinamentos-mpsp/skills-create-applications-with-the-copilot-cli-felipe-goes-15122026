@@ -42,6 +42,7 @@ describe('divide', () => {
 });
 
 describe('modulo', () => {
+  test('5 modulo 2 = 1', () => expect(modulo(5, 2)).toBe(1));
   test('10 modulo 3 = 1', () => expect(modulo(10, 3)).toBe(1));
   test('números negativos', () => expect(modulo(-10, 3)).toBe(-1));
   test('dividendo zero', () => expect(modulo(0, 5)).toBe(0));
