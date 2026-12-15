@@ -93,8 +93,9 @@ function main(args) {
   const isUnary = op === 'squareRoot' || op === 'sqrt';
   const b = isUnary ? undefined : Number(rawB);
 
-  if (!fn ||
+  if (!Object.prototype.hasOwnProperty.call(operations, op) ||
       (isUnary ? args.length !== 2 : args.length !== 3) ||
+      args.slice(1).some((value) => value.trim() === '') ||
       Number.isNaN(a) ||
       (!isUnary && Number.isNaN(b))) {
     console.error('Uso: node src/calculator.js <add|subtract|multiply|divide|modulo|power> <a> <b>');

@@ -1,5 +1,9 @@
 const { add, subtract, multiply, divide, modulo, power, squareRoot } = require('../calculator');
 
+test('o pacote exporta as operações da calculadora', () => {
+  expect(require('../..').add(2, 3)).toBe(5);
+});
+
 describe('add', () => {
   test('2 + 3 = 5', () => expect(add(2, 3)).toBe(5));
   test('números negativos', () => expect(add(-2, -3)).toBe(-5));
@@ -126,6 +130,11 @@ describe('CLI', () => {
   test.each([
     [['add', 'abc', '3']],
     [['add', '2']],
+    [['toString', '2', '3']],
+    [['constructor', '2', '3']],
+    [['add', '', '3']],
+    [['add', '2', '  ']],
+    [['squareRoot', '   ']],
     [[]],
   ])('entrada inválida %j mostra uso e código 1', (args) => {
     const r = run(...args);
