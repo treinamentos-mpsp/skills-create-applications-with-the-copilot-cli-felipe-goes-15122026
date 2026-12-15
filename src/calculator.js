@@ -3,10 +3,10 @@
  * Calculadora CLI
  *
  * Operações suportadas:
- *   - add (+)       : adição
- *   - subtract (-)  : subtração
- *   - multiply (*)  : multiplicação
- *   - divide (/)    : divisão
+ *   - add (+)       : adição (addition)
+ *   - subtract (-)  : subtração (subtraction)
+ *   - multiply (*)  : multiplicação (multiplication)
+ *   - divide (/)    : divisão (division)
  *   - modulo (%)    : resto da divisão
  *   - power (**)    : exponenciação
  *   - squareRoot    : raiz quadrada
